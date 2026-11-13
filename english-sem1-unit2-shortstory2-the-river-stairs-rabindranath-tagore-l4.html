@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The River Stairs - Rabindranath Tagore | Flashcards - L4</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>The River Stairs - Rabindranath Tagore | Flashcards - L4</h1>
+    <p class="subtitle">Rabindranath Tagore · 50 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"What is the first stage in Kusum's four-stage narrative arc?",
+"An untroubled childhood identity."
+],
+[
+"What constitutes the second stage of Kusum's narrative arc?",
+"An imposed marital identity ending in child widowhood."
+],
+[
+"How is Kusum's third identity stage formed after her widowhood?",
+"It is built around devotion to the Sanyasi as a substitute identity."
+],
+[
+"What causes the final collapse in Kusum's four-stage narrative arc?",
+"The Sanyasi's refusal to accept her devotion."
+],
+[
+"Why is Kusum's narrative arc described as causal rather than merely sequential?",
+"Each stage directly creates the emotional and situational conditions that drive the next stage."
+],
+[
+"How does Kusum's early, unchosen widowhood structurally influence her relationship with the Sanyasi?",
+"It creates an emotional vacancy that her substitute devotion to the Sanyasi fills."
+],
+[
+"Why is the Sanyasi's rejection of Kusum devastating from a structural standpoint?",
+"It removes the substitute devotion that served as her only remaining identity."
+],
+[
+"Why is the ending of Kusum's story structurally classified as a logical outcome rather than a sudden twist?",
+"It is the direct causal result of the emotional vacancy established in the opening paragraphs."
+],
+[
+"What external anchor serves as the foundation for Kusum's psychological state in \"The River Stairs\"?",
+"The Sanyasi."
+],
+[
+"In O. Henry's \"The Last Leaf,\" what serves as the external anchor for Johnsy's identity, contrasting with Kusum's human anchor?",
+"A painted leaf on a wall."
+],
+[
+"How is reader access to Kusum's inner suffering mediated in \"The River Stairs\"?",
+"Through the silent, inanimate perspective of the river stairs."
+],
+[
+"Through what narrative perspective does the reader access Johnsy's psychological state in \"The Last Leaf\"?",
+"Through Sue and an omniscient narrator."
+],
+[
+"How does the narrative resolution of Kusum's story differ structurally from that of Johnsy in \"The Last Leaf\"?",
+"Kusum's story ends in unresolved ambiguity, whereas Johnsy's resolves in physical recovery."
+],
+[
+"What does the unresolved ending of \"The River Stairs\" analytically reveal about Tagore's primary intention?",
+"Tagore prioritizes diagnosing a systemic social condition over offering a neat narrative resolution."
+],
+[
+"What thematic statement is conveyed by the resolution of O. Henry's \"The Last Leaf\"?",
+"It affirms hope through human self-sacrifice."
+],
+[
+"How should the four core themes of \"The River Stairs\" be structurally analyzed together?",
+"As an interlocking cause-effect system of opposing and reinforcing forces rather than separate ideas."
+],
+[
+"In the structural framework of \"The River Stairs,\" how is the theme of Fate defined?",
+"External forces imposed on a character without their consent, such as arranged marriage and widowhood."
+],
+[
+"In the structural framework of \"The River Stairs,\" how is the theme of Renunciation defined?",
+"An internal constraint chosen by a character to uphold a personal spiritual vow."
+],
+[
+"How do the origins of Fate and Renunciation contrast in \"The River Stairs\"?",
+"Fate originates externally from social custom, while Renunciation originates internally from a personal vow."
+],
+[
+"Despite having opposite origins, what identical outcome do Fate and Renunciation produce for Kusum?",
+"Both forces converge to produce her complete emotional isolation."
+],
+[
+"What role does the social position of widows play in the thematic structure of \"The River Stairs\"?",
+"It acts as the underlying cause that creates the emotional vacancy for Fate and Renunciation to act upon."
+],
+[
+"In the thematic cause-effect chain of \"The River Stairs,\" what social condition initiates Kusum's emotional vulnerability?",
+"Social customs that permit and normalize child marriage and child widowhood."
+],
+[
+"In the thematic cause-effect chain, how does Fate build upon the vacancy created by social custom?",
+"Fate directs Kusum's unchosen emotional need into a deep attachment to the Sanyasi."
+],
+[
+"How does the theme of Renunciation interrupt Kusum's emotional attachment in the cause-effect chain?",
+"The Sanyasi refuses her attachment to preserve his ascetic vow, leaving her devotion unreturned."
+],
+[
+"What structural outcome results when social custom, fate, and renunciation combine at the narrative's end?",
+"An ambiguous, tragic ending marked by loss with no social outlet."
+],
+[
+"How does the river-stairs symbol structurally differ from the plot-bound themes of fate and renunciation?",
+"It acts as a permanent, unmoved vantage point from which the plot themes are observed."
+],
+[
+"Why is the choice of an inanimate narrator essential to the thematic message of \"The River Stairs\"?",
+"It enacts the cold, impersonal nature of fate and societal constraints."
+],
+[
+"Why could an emotionally invested human narrator NOT achieve the same analytical effect as the river stairs?",
+"A human narrator would personalize the story, obscuring fate and renunciation as impersonal structural forces."
+],
+[
+"How do narrative technique and thematic content relate to each other in \"The River Stairs\"?",
+"They are mutually reinforcing, as the narrator's stone neutrality enacts the cold impersonality of social forces."
+],
+[
+"Which character in \"The River Stairs\" experiences the external force of Fate?",
+"Kusum."
+],
+[
+"Which character in \"The River Stairs\" practices the internal force of Renunciation?",
+"The Sanyasi."
+],
+[
+"What object serves as the mediating narrator in Rabindranath Tagore's \"The River Stairs\"?",
+"The river stairs."
+],
+[
+"What specific social condition forms the structural root of Kusum's vulnerability in Tagore's story?",
+"Child widowhood permitted by societal custom."
+],
+[
+"The structural connection in Kusum's arc means her story moves through four _____ stages rather than simple sequential events.",
+"causal"
+],
+[
+"In contrast to Johnsy's story which resolves toward recovery, Kusum's story remains deliberately _____.",
+"unresolved"
+],
+[
+"Analysing the four core themes of \"The River Stairs\" requires viewing them as interlocking structural forces rather than a simple _____.",
+"list"
+],
+[
+"While Fate shapes Kusum's circumstances without her consent, Renunciation removes the _____ she has come to rely on.",
+"connection"
+],
+[
+"In \"The River Stairs,\" narrative technique and thematic content are mutually _____ rather than separate elements.",
+"reinforcing"
+],
+[
+"Kusum's devotion to the Sanyasi functions structurally as a _____ identity after widowhood stripped away her initial role.",
+"substitute"
+],
+[
+"Both Kusum and Johnsy rely on an _____ anchor to maintain their psychological state.",
+"external"
+],
+[
+"Renunciation is an _____ force chosen by the Sanyasi, whereas Fate is an external force imposed on Kusum.",
+"internal"
+],
+[
+"Fate is an _____ force imposed by society, whereas Renunciation is an internal force driven by personal vow.",
+"external"
+],
+[
+"Instead of offering a narrative solution to child widowhood, Tagore uses the story's unresolved ending to _____ a social condition.",
+"diagnose"
+],
+[
+"In Kusum's narrative arc, what immediate structural consequence follows her imposed marital identity and child widowhood?",
+"The formation of a substitute identity built around devotion to the Sanyasi."
+],
+[
+"What structural trigger directly precipitates the collapse of Kusum's substitute identity?",
+"The Sanyasi's refusal of her devotion."
+],
+[
+"How does child widowhood structurally create the conditions for Kusum's devastation?",
+"It creates an emotional vacancy that makes her wholly reliant on her devotion to the Sanyasi."
+],
+[
+"What fills the social vacancy created by Kusum's unchosen child widowhood?",
+"Her emotional attachment and devotion to the Sanyasi."
+],
+[
+"What distinguishes a causal narrative arc from a purely sequential narrative arc?",
+"In a causal arc, each event structurally generates the emotional cause for the next event."
+],
+[
+"How does the stone narrator's indifference mirror the themes of Fate and Renunciation?",
+"The narrator's unyielding stillness reflects the unfeeling, impersonal force of social rules and destiny."
+],
+[
+"In cause-effect terms, why does the Sanyasi's vow exacerbate Kusum's social position as a widow?",
+"Widowhood deprived her of all other social bonds, making his refusal a total destruction of her social existence."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

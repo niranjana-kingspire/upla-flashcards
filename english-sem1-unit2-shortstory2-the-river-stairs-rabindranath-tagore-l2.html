@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The River Stairs - Rabindranath Tagore | Flashcards - L2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>The River Stairs - Rabindranath Tagore | Flashcards - L2</h1>
+    <p class="subtitle">Rabindranath Tagore · 53 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"In what year did Rabindranath Tagore win the Nobel Prize in Literature?",
+"Rabindranath Tagore won the Nobel Prize in Literature in 1913."
+],
+[
+"What landmark achievement did Tagore's 1913 Nobel Prize represent for Indian literature?",
+"It marked the first global recognition of Indian literature."
+],
+[
+"Besides being a poet, what broader literary and social roles defined Rabindranath Tagore?",
+"Tagore was a novelist, essayist, and social reformer."
+],
+[
+"What makes the narrative perspective of \"The River Stairs\" unusual compared to typical prose?",
+"It is narrated by a physical structure, the ghat, rather than a human character."
+],
+[
+"What artistic habit of Tagore is supported by choosing an inanimate structure as narrator?",
+"His habit of blending nature with human emotion."
+],
+[
+"Which three ordinary rituals at the village ghat frame and constrain women's lives in the story?",
+"Bathing, worship, and marriage."
+],
+[
+"What primary narrative effect does Tagore achieve by personifying the river stairs?",
+"It creates emotional distance and narrative universality."
+],
+[
+"How does the narrator's inability to act or intervene affect its role as a witness?",
+"It allows the narrator to observe private human moments without disturbing them."
+],
+[
+"What two private human moments in the story are witnessed by the river stairs?",
+"Kusum's tears and the Sanyasi's inner conflict."
+],
+[
+"What two items are used as analogies for the river stairs' non-judgmental observational role?",
+"A diary and a mirror."
+],
+[
+"Why is an unemotional narrator perceived as more trustworthy than a human narrator?",
+"An unemotional narrator has no personal feelings or stakes that create bias."
+],
+[
+"What effect does the first-person phrase \"this step of mine\" create for the reader?",
+"It creates an intimate, conversational tone like an elder confiding old memories."
+],
+[
+"How does the river stairs narrator enable the compression of years into a few pages?",
+"The inanimate narrator does not forget, exaggerate, or take sides over passing time."
+],
+[
+"What central pattern defines Kusum's life trajectory throughout the story?",
+"Her life is repeatedly interrupted by decisions made for her rather than by her."
+],
+[
+"What life event causes Kusum to lose her carefree childhood friendships?",
+"Child marriage."
+],
+[
+"What social action strips Kusum of her married status markers before she understands marriage?",
+"Being widowed and sent home without her marital ornaments."
+],
+[
+"How does society define Kusum's identity throughout her life?",
+"Strictly by her marital status, first as a bride and then as a widow."
+],
+[
+"What underlying emotional need drives Kusum's devotion to the Sanyasi?",
+"An unmet need for human connection and companionship."
+],
+[
+"How does the Sanyasi react when Kusum admits her emotional attachment to him?",
+"He refuses her feelings and disappears."
+],
+[
+"What is the direct consequence of the Sanyasi's departure on Kusum?",
+"It removes her final emotional outlet."
+],
+[
+"Why does the tragic, ambiguous splash at the end feel inevitable rather than sudden?",
+"It follows logically from the emotional pattern of denied agency built throughout her life."
+],
+[
+"In the timeline of Kusum's life, what does her period of childhood friendships represent?",
+"A brief period where her identity belonged to her before marriage defined it."
+],
+[
+"What does Kusum's transition into child marriage and early widowhood signify about her identity?",
+"It shows an identity imposed entirely from the outside rather than chosen by her."
+],
+[
+"How is the theme of fate presented within the social world of \"The River Stairs\"?",
+"As social structures, like child marriage and widowhood, that operate with the inevitability of natural seasons."
+],
+[
+"How does the concept of renunciation, embodied by the Sanyasi, contrast with fate?",
+"Fate shapes people externally, whereas renunciation is a deliberate choice to step outside social bonds."
+],
+[
+"Why is the Sanyasi's rejection of Kusum's feelings not considered personal cruelty?",
+"It is a principled consistency with his vow to remain detached from social attachments."
+],
+[
+"Why does the position of widows elevate the story from merely wistful to tragic?",
+"It shows that Kusum's search for emotional connection is denied entirely by her social status."
+],
+[
+"What overarching concept is symbolized by the river-stairs?",
+"Patient, indifferent time serving as the backdrop for human struggle."
+],
+[
+"The 1913 Nobel Prize in Literature was awarded to Rabindranath Tagore, making him the first _____ writer to win the award.",
+"non-European"
+],
+[
+"Rabindranath Tagore's choice to let the _____ narrate \"The River Stairs\" allowed nature to mirror human emotion.",
+"ghat"
+],
+[
+"According to the text, the narrator's _____ is the source of its narrative power as a witness.",
+"silence"
+],
+[
+"Rather than being a decorative choice, the personification of the river stairs functions to create emotional _____ and universality.",
+"distance"
+],
+[
+"Before Kusum can comprehend marriage, she is widowed and stripped of her social _____ marking her status.",
+"ornaments"
+],
+[
+"Fate operates in \"The River Stairs\" through social structures rather than individual _____ choices.",
+"active"
+],
+[
+"The river stairs symbol ties the story's themes together by embodying patient, _____ time.",
+"indifferent"
+],
+[
+"Term: Personified Narrator",
+"Definition: An inanimate object given a human voice to witness events without judgment or intervention."
+],
+[
+"Concept: Silence as Narrative Power",
+"Meaning: The strength of an unemotional, passive witness that builds trust because it cannot act or take sides."
+],
+[
+"Concept: Imposed Identity",
+"Meaning: The social condition where a person's status, such as bride or widow, is dictated entirely by external norms."
+],
+[
+"Concept: Principled Renunciation",
+"Meaning: The deliberate stepping outside of social bonds and attachments to uphold a sacred vow."
+],
+[
+"How do natural elements like the river and passing seasons function relative to the human characters in the story?",
+"They carry equal weight in constructing the story's overall meaning."
+],
+[
+"What conversational tone does the first-person perspective \"this step of mine\" establish?",
+"An intimate tone resembling an elder sharing personal memories."
+],
+[
+"Why is an inanimate narrator capable of compressing years into a concise narrative?",
+"It lacks human biases, memory loss, and the tendency to exaggerate past events."
+],
+[
+"What primary social constraint deprives Kusum of personal agency during her youth?",
+"Marriage decisions made entirely by society rather than herself."
+],
+[
+"What surface appearance does Kusum's attachment to the Sanyasi take before her confession?",
+"Ordinary religious faith and devotion."
+],
+[
+"How does the river-stairs setting highlight the long-term shaping of women's lives?",
+"By showing how daily, repetitive rituals constrain women long before dramatic events occur."
+],
+[
+"What major difference exists between a human narrator and the river stairs regarding emotional bias?",
+"A human narrator has personal stakes and feelings, whereas the stairs remain completely unbiased."
+],
+[
+"In what way does child marriage function like a natural event in the text's view of fate?",
+"It is treated as an inevitable force that happens to individuals without their personal choice."
+],
+[
+"How does the Sanyasi's vow prevent him from accepting Kusum's confession?",
+"Making an exception for her would directly contradict his commitment to renounce attachment."
+],
+[
+"What does Kusum seek through her devotion that her social status as a widow denies her?",
+"Genuine human connection and companionship."
+],
+[
+"What is the significance of the phrase \"this step of mine\" in establishing point of view?",
+"It establishes the first-person voice of the inanimate ghat narrator."
+],
+[
+"How does the story's setting demonstrate Tagore's interest in social criticism?",
+"It quietly illustrates how everyday patriarchal rituals restrict women's freedom."
+],
+[
+"Why are private moments like Kusum's tears safe in the presence of the ghat narrator?",
+"The physical stairs cannot speak out, judge, or intervene in human affairs."
+],
+[
+"What role do the changing seasons play in the thematic structure of \"The River Stairs\"?",
+"They reinforce the relentless, indifferent progression of time alongside human suffering."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

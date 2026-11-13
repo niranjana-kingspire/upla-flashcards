@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Neem Tree - M.K. Ganta | Flashcards - L4</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>The Neem Tree - M.K. Ganta | Flashcards - L4</h1>
+    <p class="subtitle">M.K. Ganta · 60 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"What is the primary setting of M. K. Ganta's autobiographical short story \"The Neem Tree\"?",
+"Rural Andhra Pradesh and a boarding school."
+],
+[
+"What narrative perspective is used throughout \"The Neem Tree\"?",
+"First-person narrative from the author's point of view."
+],
+[
+"Who is Purna in the context of the story's opening scene?",
+"The narrator's bossy and caring childhood friend who foreshadows his departure."
+],
+[
+"Which guardian provides the first stable home for the narrator after his initial separation from his parents?",
+"The maternal grandfather."
+],
+[
+"What role does the shepherd boy Mahantha play in the narrator's life?",
+"He is a cross-caste friend whose creative freedom and close bond with his father contrast with the narrator's situation."
+],
+[
+"How does Blind Venkaiah alter the young narrator's understanding of faith?",
+"He asserts that an abandoned god offers no help, teaching that care requires active presence."
+],
+[
+"What action does the narrator's father take at the boarding school gate instead of saying goodbye?",
+"He turns his head aside and departs in complete silence."
+],
+[
+"What question does the young narrator ask himself upon being left at the boarding school gate?",
+"\"What was my fault?\""
+],
+[
+"What does the mud Sri Rama temple built by the children symbolize at the beginning of the story?",
+"Childhood innocence and a self-constructed world of emotional safety."
+],
+[
+"What structural function does the neem tree serve throughout the narrative?",
+"It acts as a recurring symbol of rooted shelter during moments of emotional transition and loss."
+],
+[
+"How does the narrator describe the leaves of the neem tree compared to those of the mango tree?",
+"Neem leaves are silky, light, and soothing, whereas mango leaves are dark, thick, and heavy."
+],
+[
+"What symbolic contrast is drawn between mangoes/pakodi and the neem tree?",
+"Treats represent temporary attempts at consolation, whereas the neem tree represents irreplaceable, constant presence."
+],
+[
+"Why does the young child endure the pain of standing on a hot boulder after his parents leave?",
+"To keep his departing parents in sight for as long as possible."
+],
+[
+"What literary effect is achieved by time-compression phrases such as \"Days passed\"?",
+"They swiftly pass years of emotional endurance into single, direct sentences."
+],
+[
+"What is indicated by the capitalization in the narrator's admission \"I STOPPED missing them\"?",
+"It signals a deliberate act of suppressed emotional survival rather than genuine healing."
+],
+[
+"How does the circular structure of \"The Neem Tree\" connect its beginning to its resolution?",
+"It opens and closes with a six-year-old child, linking childhood trauma directly to adult healing through fatherhood."
+],
+[
+"Where does the narrator finally receive an apology from his deceased father?",
+"In a dream following his father's death."
+],
+[
+"How does the adult narrator achieve true emotional reconciliation at the end of the story?",
+"By embracing his sleeping six-year-old son and offering him the presence he was denied as a child."
+],
+[
+"In the child's logic, how does the abandoned god mirror the orchard's mango lady?",
+"Both represent transactional relationships that offer care only in exchange for payment or worship."
+],
+[
+"What event reveals that the narrator's suppressed longing for his mother remained active during his wild phase in Palli?",
+"Mistaking a stranger at a bus stop for his mother and running toward her."
+],
+[
+"What key traits define the narrator's mother during the initial separation?",
+"She is emotionally warm and tearful, yet passive regarding the decision to leave."
+],
+[
+"What career path does the adult narrator follow in fulfillment of his father's wishes?",
+"Writing software programs."
+],
+[
+"What item does the young boy eagerly anticipate while at boarding school before giving up hope?",
+"Letters from his family brought by the postman."
+],
+[
+"What does the neem fruit used as temple prasadam represent in the story's opening phase?",
+"The ease with which children incorporate sacred objects into innocent daily play."
+],
+[
+"How does Ganta view his father despite his recurring emotional and physical absence?",
+"As a duty-driven man who loved his son within his own limited emotional capacity."
+],
+[
+"What does the shadow of the neem tree represent when the aunt brings the child back to it?",
+"The refuge provided by secondary caregivers when parents are physically absent."
+],
+[
+"Why did Ganta title the story \"The Neem Tree\" rather than referencing the boarding school or his father?",
+"To emphasize that constant, rooted shelter is the central emotional need of a child."
+],
+[
+"How is the narrator's resilience demonstrated during his time with Mahantha and at the boarding school?",
+"By building new imaginary worlds, creating streams, reading Phantom comics, and adapting to new environments."
+],
+[
+"What emotional shift marks the transition from Phase 1 to Phase 2 in the story's narrative flow?",
+"A sudden shift from carefree childhood play to sudden shock, confusion, and grief."
+],
+[
+"What comfort does the son's embrace provide to the adult narrator in the final lines?",
+"It acts as a healing compound for his long-held deep loneliness."
+],
+[
+"How does the narrator's father react when asked by his son if they are going to see his mother?",
+"He reads a newspaper in silence without offering an answer."
+],
+[
+"What major setting transition occurs during Phase 4 of the story flow?",
+"The narrator moves to Palli with his maternal grandfather and explores the nearby mica mines."
+],
+[
+"What primary thesis about trauma resolution does Ganta convey through his story?",
+"Healing occurs by actively giving to others the love and presence that one was denied in childhood."
+],
+[
+"What is a structural symbol in literary analysis?",
+"An object that recurs at key emotional moments to mark transitions and deepen narrative meaning."
+],
+[
+"How does the adult narrator's physical response to his son contrast with his father's physical response at boarding school?",
+"The narrator turns toward and holds his son, whereas his father turned his head away."
+],
+[
+"What happens to the children's mud Sri Rama temple while the narrator is away with relatives?",
+"An adult removes the bricks, completely destroying the miniature sanctuary."
+],
+[
+"Why is Ganta's narrative perspective on his father considered non-condemnatory?",
+"He seeks to understand his father's emotional limitations rather than judge him as a villain."
+],
+[
+"What visual detail provides emotional relief to the young boy looking out the boarding school window?",
+"The silky, light leaves of nearby neem trees."
+],
+[
+"What does the permanent loss of the child-built Sri Rama temple signify?",
+"The irreversible end of early childhood innocence and security."
+],
+[
+"What key traits characterize young Ganta across his changing environments?",
+"Curiosity, emotional sensitivity, playfulness, and resilience."
+],
+[
+"What message does the father's reliance on physical silence communicate to the child?",
+"An inability to express complex emotions or justify difficult life choices."
+],
+[
+"What role does the adult narrator's son play in resolving the narrative arc?",
+"He serves as the closing figure whose loving response heals the original childhood abandonment."
+],
+[
+"According to the source framework, what cognitive action defines Bloom's Taxonomy Level 4 (Analyse)?",
+"Breaking down literary devices, examining structural patterns, and comparing elements."
+],
+[
+"According to the source framework, what cognitive action defines Bloom's Taxonomy Level 5 (Evaluate)?",
+"Judging an author's choices, critiquing themes, and justifying positions."
+],
+[
+"How does the emotional atmosphere of the mango orchard differ from the shelter of the neem tree?",
+"The mango orchard is associated with heavy discomfort and transactional care rather than natural comfort."
+],
+[
+"What psychological state replaces active longing for the young boy as time passes at the boarding school?",
+"Gradual emotional shutdown and silent resignation."
+],
+[
+"What truth does Blind Venkaiah's statement reveal about human and divine care?",
+"That care is maintained through active presence, and abandonment leads to mutual detachment."
+],
+[
+"What literary technique is used to reveal the father's character despite his lack of dialogue?",
+"Characterization through subtle physical actions and silences."
+],
+[
+"Why do the aunt's delicious mangoes fail to comfort the child on the evening his parents leave?",
+"Material treats cannot replace or repair missing parental love."
+],
+[
+"What traits allow the maternal grandfather to provide the child with his first stable home?",
+"Being warm, organized, and decisive."
+],
+[
+"What realization allows the adult narrator to forgive his father after his death?",
+"Understanding that his father loved him within the limits of his own unspoken burdens."
+],
+[
+"How is the theme of identity depicted as the narrator moves between different homes?",
+"As a series of localized worlds constructed through new friendships that must repeatedly be abandoned."
+],
+[
+"What essential emotional need of children is highlighted by the title choice \"The Neem Tree\"?",
+"The need for consistent, unshakeable presence over material substitute or explanation."
+],
+[
+"What triggers the adult narrator's emotional catharsis in the closing scene?",
+"His son's little hands grabbing him back during an embrace."
+],
+[
+"What emotional tone characterizes Phase 7 of the story when the postman stops bringing letters?",
+"Grief, gradual emotional shutdown, and total resignation."
+],
+[
+"How does the adult narrator handle the unspoken nature of his father's feelings?",
+"He constructs the missing apology through a dream and moves forward to embrace his son."
+],
+[
+"What role does the hot boulder play in expressing the child's internal emotional state?",
+"It manifests his internal pain of separation as physical endurance."
+],
+[
+"What structural symmetry exists between the two six-year-old children in the story?",
+"The wound occurs to a six-year-old boy in the beginning, and healing is enacted upon a six-year-old boy at the end."
+],
+[
+"How does Ganta describe the process of stopping to miss his parents at school?",
+"As a change brought about by time rather than by anger."
+],
+[
+"What final moral conclusion does the story offer regarding inherited trauma?",
+"One survives and heals trauma by actively becoming the source of care one never received."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
