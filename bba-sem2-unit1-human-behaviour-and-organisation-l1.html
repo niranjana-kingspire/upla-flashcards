@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Behaviour and Organisation - Unit 1 | Flashcards - L1</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>Human Behaviour and Organisation - Unit 1 | Flashcards - L1</h1>
+    <p class="subtitle">Dept of BBA · 74 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"In the context of organisation as a process, what is the purpose of establishing authority relationships?",
+"It provides a framework for people to work toward one objective."
+],
+[
+"What is the consequence of an enterprise failing to define and group its activities?",
+"People work without direction, duplicate effort, or leave tasks undone."
+],
+[
+"As a management function, how is an organisation's 'structural framework' defined?",
+"A series of relationships at every level of authority used to achieve objectives."
+],
+[
+"Term: Organisation Structure (Metaphor).",
+"The 'skeleton' that shows who does what, who reports to whom, and how authority flows."
+],
+[
+"How do managers build an administrative unit within an organisation structure?",
+"By grouping activities needed to carry out plans and defining how workers relate."
+],
+[
+"What are the two primary steps required to put an enterprise into working order?",
+"Dividing activities among units and then integrating them for a common purpose."
+],
+[
+"How does an individual benefit from the division of labour and specialisation?",
+"They concentrate on a limited set of tasks and become skilled at them."
+],
+[
+"In the organising process, what happens if activities are divided but not combined?",
+"The disconnected parts pull in different directions."
+],
+[
+"According to Haney, what defines a sound organisation?",
+"The harmonious adjustment of specialised parts for a common purpose."
+],
+[
+"Why must an organisation structure be built around clear-cut goals?",
+"Goals provide the structure its reason for existing and a standard for judging it."
+],
+[
+"Definition: Authority.",
+"The right to make decisions and direct others."
+],
+[
+"Definition: Responsibility.",
+"The duty to perform assigned tasks."
+],
+[
+"Why is ranking (hierarchy) essential for an organisation to serve its goals?",
+"It allows someone to settle disagreements and ensure decisions are followed."
+],
+[
+"In an organisation, the human element is considered more important than _____ factors.",
+"material."
+],
+[
+"According to Henri Fayol, what should a manager do after outlining the work to be done?",
+"Fit suitable people into the established positions."
+],
+[
+"Why is Organisational Behaviour (OB) considered a separate field of study rather than a discipline?",
+"It lacks a single theoretical background and has a multi-interdisciplinary orientation."
+],
+[
+"Definition: Academic Discipline.",
+"An accepted science that rests on its own specific theoretical foundation."
+],
+[
+"Which three main disciplines provide the knowledge base for the study of OB?",
+"Psychology, sociology, and anthropology."
+],
+[
+"What aspect of OB does psychology help explain?",
+"The individual, including personality, perception, and motivation."
+],
+[
+"What aspect of OB does sociology help explain?",
+"Groups and social systems at work."
+],
+[
+"What aspect of OB does anthropology help explain?",
+"Culture and values."
+],
+[
+"Why is OB classified as an applied science?",
+"It uses research results to solve practical organisational problems regarding human behaviour."
+],
+[
+"How does OB differ from pure science in terms of research focus?",
+"Pure science seeks knowledge for its own sake, while OB seeks practical answers."
+],
+[
+"Why is OB described as both a science and an art?",
+"It uses systematic knowledge while requiring skill to apply it to real people."
+],
+[
+"What makes OB a normative science?",
+"It prescribes how findings should be used to reach socially accepted goals."
+],
+[
+"Definition: Positive Science.",
+"A science that discusses only cause-and-effect relationships by describing what is."
+],
+[
+"What does a 'humanistic approach' to OB entail?",
+"Dealing with the thinking and feeling of human beings rather than only their output."
+],
+[
+"What is the core 'optimistic' assumption of OB regarding employees?",
+"People have an innate desire to be independent, creative, and productive."
+],
+[
+"How does the systems approach handle variables that affect organisational functioning?",
+"It integrates all variables together instead of looking at one factor at a time."
+],
+[
+"Definition: Socio-psychological framework.",
+"The combination of social influences and a person's inner psychological makeup."
+],
+[
+"According to the first objective of OB, how does understanding behavior assist workflow?",
+"It helps assess how an employee's actions impact the team or department."
+],
+[
+"If an employee misses deadlines, how does OB help a manager find the remedy?",
+"By determining if the cause is workload, skills, or motivation."
+],
+[
+"How does knowledge of OB enhance leadership skills?",
+"It allows leaders to diagnose causes of behavior and choose suitable responses."
+],
+[
+"According to the third objective of OB, what is the 'motivation chain'?",
+"Understanding/feedback leads to satisfaction, which leads to higher productivity."
+],
+[
+"How does OB assist in managing technological change?",
+"By studying employee concerns beforehand to ensure a smooth transition."
+],
+[
+"Definition: Workplace Culture.",
+"The set of shared values and habits that shape how people behave at work."
+],
+[
+"What is the focus of the 'individual behaviour' level in the scope of OB?",
+"How a single person thinks, feels, and acts at work."
+],
+[
+"Definition: Perception (in OB scope).",
+"How a person interprets and gives meaning to what is seen and experienced."
+],
+[
+"Definition: Learning (in OB scope).",
+"The change in behaviour that comes from experience."
+],
+[
+"Definition: Motivation (in OB scope).",
+"The inner drive that directs effort towards goals."
+],
+[
+"What does 'group dynamics' explain within the scope of OB?",
+"How groups form, develop, and influence their members."
+],
+[
+"Term: Morale.",
+"The spirit, confidence, and enthusiasm of a group."
+],
+[
+"Which level of OB scope covers organisational climate and culture?",
+"The organisation level."
+],
+[
+"Definition: Organisational Development.",
+"The planned effort to improve an organisation's functioning and its people."
+],
+[
+"What is the difference between formal and informal groups?",
+"Formal groups are created by the organisation; informal groups form through friendship."
+],
+[
+"Why is the internal social system of an organisation considered 'dynamic'?",
+"Groups form, change, and disband over time as tasks and members change."
+],
+[
+"In a managerial context, what does it mean to 'predict' people?",
+"To anticipate how employees will act."
+],
+[
+"In a managerial context, what does it mean to 'control' people?",
+"To guide behavior toward organisational goals."
+],
+[
+"What is a common result of organisational downsizing on hierarchy?",
+"Structures become flatter with fewer levels."
+],
+[
+"Definition: Contingent Workforce.",
+"Temporary, part-time, or contract employees."
+],
+[
+"How does technology affect working relationships in an organisation?",
+"It provides resources for work and shapes the specific tasks people perform."
+],
+[
+"Why must managers consider the external environment when studying OB?",
+"The organisation is part of a larger system involving government, families, and rivals."
+],
+[
+"On what does the Autocratic model of OB primarily rely?",
+"Strength, power, and formal authority."
+],
+[
+"What is the employee orientation in the Autocratic model?",
+"Obedience and discipline."
+],
+[
+"Why is the performance result of the Autocratic model typically low?",
+"Employees follow orders but do only the minimum required."
+],
+[
+"What is the core psychological drawback of the Autocratic model?",
+"Employees feel frustrated, insecure, and unvalued."
+],
+[
+"What was the primary purpose for developing the Custodial model?",
+"To overcome the insecurity and frustration felt under the autocratic model."
+],
+[
+"What is the managerial orientation of the Custodial model?",
+"Money and economic resources."
+],
+[
+"In the Custodial model, what is the employee orientation?",
+"Security and benefits."
+],
+[
+"What is the performance result of the Custodial model?",
+"Passive cooperation."
+],
+[
+"On what foundation is the Supportive model of OB built?",
+"Leadership and support."
+],
+[
+"What is the role of a manager in the Supportive model?",
+"To help employees solve problems and grow in their jobs."
+],
+[
+"What is the performance result of the Supportive model?",
+"Awakened drives."
+],
+[
+"Definition: Collegial (as used in OB models).",
+"A body of individuals with a common purpose."
+],
+[
+"What is the managerial orientation of the Collegial model?",
+"Teamwork."
+],
+[
+"In which specific work environment is the Collegial model most effective?",
+"Research and development (R&D) or software teams."
+],
+[
+"What is the primary aim of the System model of OB?",
+"To balance the goals of the individual with the goals of the organisation."
+],
+[
+"How does the System model view the relationship between managers and employees?",
+"As a holistic partnership with a common goal."
+],
+[
+"Under the System model, what is the performance result?",
+"A sense that everyone has a stake in the organisation."
+],
+[
+"Which OB model is based on the assumption that management has all the expertise?",
+"Autocratic model."
+],
+[
+"In the Custodial model, who do employees depend on for their needs?",
+"The organisation (rather than the boss)."
+],
+[
+"The Supportive model assumes workers are _____ and creative.",
+"self-directed."
+],
+[
+"Which OB model meets the employee need for self-actualisation?",
+"Collegial model."
+],
+[
+"What is the most contemporary of the five conceptual models of OB?",
+"System model."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

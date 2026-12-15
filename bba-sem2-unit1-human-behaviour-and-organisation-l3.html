@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Behaviour and Organisation - Unit 1 | Flashcards - L3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>Human Behaviour and Organisation - Unit 1 | Flashcards - L3</h1>
+    <p class="subtitle">Dept of BBA · 50 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"In the context of a college, what does the \"Process\" feature of an organization involve?",
+"Defining and grouping activities such as admissions, teaching, examinations, and accounts."
+],
+[
+"How is the \"Structure\" feature identified in a college organization?",
+"By identifying the hierarchy and reporting lines, such as the Principal at the top followed by Heads of Department."
+],
+[
+"In a college, departments like Commerce, Management, and the Accounts Office illustrate which organizational feature?",
+"Dividing and grouping activities."
+],
+[
+"What is the typical \"Goal\" of a college organization in practice?",
+"Providing quality education and achieving successful student results."
+],
+[
+"A Head of Department having power over the timetable and accountability for results represents which feature?",
+"Authority-responsibility."
+],
+[
+"Which organizational feature involves matching qualified faculty with physical resources like classrooms and libraries?",
+"Human and material aspects."
+],
+[
+"What are the four steps in the checklist method for identifying organizational features in any business?",
+"1. List departments 2. Trace reporting lines 3. Tag items to features 4. Check for missing features."
+],
+[
+"Which feature of Organizational Behaviour (OB) involves using research to solve real-world workplace problems?",
+"The applied-science feature."
+],
+[
+"The _____ feature of OB directs solutions toward goals that are accepted by the organization.",
+"Normative"
+],
+[
+"What is the first step in applying OB to a workplace problem like missed deadlines?",
+"Observe the behavior and collect facts about workload, skills, and working conditions."
+],
+[
+"When diagnosing workplace problems, psychology is used to identify causes related to _____ and ability.",
+"Motivation"
+],
+[
+"Which discipline is used to find causes of workplace behavior problems stemming from team pressure?",
+"Sociology"
+],
+[
+"In the normative approach to behavior problems, what should a manager decide before acting?",
+"What is fair and acceptable for the team's goals (e.g., support vs. punishment)."
+],
+[
+"What is the final step in the sequence for applying OB to a behavior problem?",
+"Act (e.g., adjust workload, train) and then monitor the results."
+],
+[
+"What assumption does the humanistic view make about an employee's performance?",
+"The employee wants to be productive; therefore, conditions should be examined first."
+],
+[
+"How does a supervisor apply the \"Leadership\" objective to diagnose missed deadlines?",
+"By identifying factors like unclear tasks, skill gaps, or personal pressure behind the behavior."
+],
+[
+"In a diagnostic conversation about performance, what is the goal of the \"Motivation\" objective?",
+"To make the employee feel understood and valued through feedback."
+],
+[
+"If a new technology causes missed deadlines, which OB objective justifies providing training?",
+"Change"
+],
+[
+"When several employees face the same performance issue, which OB objective involves revisiting team support practices?",
+"Culture"
+],
+[
+"List three corrective steps a manager can choose from when diagnosing missed deadlines.",
+"Clarifying tasks, providing training/resources, and adjusting workload."
+],
+[
+"What is the primary question used to classify a workplace issue into a scope level?",
+"Where does the root cause sit: in the person, the group, or the organization?"
+],
+[
+"Which scope level of OB covers personality, perception, values, and attitudes?",
+"Individual level."
+],
+[
+"Issues regarding conflict, leadership, and communication are classified at the _____ level.",
+"Group"
+],
+[
+"Organizational climate and effectiveness are categorized under which OB scope level?",
+"Organisation level."
+],
+[
+"How should \"Low Morale\" generally be classified in terms of OB scope?",
+"Group level."
+],
+[
+"When might low morale be classified at the organisation level instead of the group level?",
+"When it is widespread and indicates a problem with organizational climate."
+],
+[
+"At which scope level is \"Resistance to Change\" primarily classified?",
+"Organisation level."
+],
+[
+"Why is recording the reasoning important when classifying workplace issues?",
+"Because examiners often reward the justification for the classification more than the label itself."
+],
+[
+"Name the four factors that affect Organizational Behaviour in practice.",
+"People, Structure, Technology, and Environment."
+],
+[
+"In a technology upgrade, how does the \"Technology\" factor specifically affect behavior?",
+"New tools alter tasks and working relationships, potentially making unskilled employees feel unable to work."
+],
+[
+"During a tech upgrade, why might the \"People\" factor cause groups to split?",
+"Individuals adapt to new tools at different speeds, creating confident and anxious subgroups."
+],
+[
+"How does the \"Environment\" factor typically drive a technology upgrade?",
+"Through external competition and customer demand for better quality and price."
+],
+[
+"What is the primary effect on the \"Structure\" factor during a corporate merger?",
+"The structure becomes more complex with changed reporting lines."
+],
+[
+"How do \"People\" factors typically change following a merger?",
+"Groups disband and re-form, and uncertainty often lowers morale."
+],
+[
+"What is a major challenge for the \"Technology\" factor in a merger situation?",
+"The need to combine two different existing systems."
+],
+[
+"List three managerial responses to behavior changes after a merger or upgrade.",
+"Provide training, communicate clearly, rebuild groups, and clarify roles/authority."
+],
+[
+"What are the first three steps for matching an OB model to a specific situation?",
+"1. Describe work type/skills 2. Identify employee needs 3. Choose the model whose root level fits best."
+],
+[
+"Which OB model is most suitable for a highly automated factory with routine tasks?",
+"Autocratic model."
+],
+[
+"Why is the Autocratic model suited for an automated factory environment?",
+"Work is routine and employees require thorough, clear direction."
+],
+[
+"Which OB model fits a public sector organization because it depends on effective leadership?",
+"Supportive model."
+],
+[
+"Which OB model is best for an R&D team driven by innovation and self-discipline?",
+"Collegial model."
+],
+[
+"Why is the Collegial model suitable for marketing teams?",
+"Because the competitive landscape changes quickly and success depends on the exchange of ideas."
+],
+[
+"When an organization focuses on employee security through rewards, which model should be chosen?",
+"Custodial model."
+],
+[
+"Which OB model is used when individual and organizational goals must be balanced?",
+"System model."
+],
+[
+"When matching an OB model, besides naming the model and justification, what else should be stated?",
+"One limitation of the chosen model."
+],
+[
+"What should you trace in an organization to identify its \"reporting lines\"?",
+"The Structure (hierarchy)."
+],
+[
+"True or False: The \"Humanistic view\" in OB prioritizes punishment over environmental examination when performance drops.",
+"False (It examines conditions first, assuming the employee wants to be productive)."
+],
+[
+"If a manager revisits expectations across a whole team to fix performance issues, which OB level are they addressing?",
+"Culture (Group/Organisation level)."
+],
+[
+"Widespread resistance to change is primarily an issue at the _____ level of OB scope.",
+"Organisation"
+],
+[
+"When explaining a change in behavior, what two items must be named together?",
+"The factor and the effect."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
