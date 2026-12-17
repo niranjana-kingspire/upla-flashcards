@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS - Unit 1 Database Concepts | Flashcards - L3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>DBMS - Unit 1 Database Concepts | Flashcards - L3</h1>
+    <p class="subtitle">Dept of B.Sc CS · 72 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"Which software component acts as the intermediary between users and the physical database files?",
+"The Database Management System (DBMS) serves as the intermediary interface."
+],
+[
+"Which component of a database defines its structure, including tables, fields, and constraints?",
+"The schema defines the organization and structure of the database."
+],
+[
+"In the relational model, what term describes the mathematical representation of a table?",
+"A table is mathematically represented as a relation."
+],
+[
+"What is the specific term used for a single row within a relational database table?",
+"A single row is referred to as a tuple."
+],
+[
+"In a relational database, what does a column or 'attribute' represent?",
+"An attribute represents a specific property or characteristic of an entity instance."
+],
+[
+"Which specific key is used to uniquely identify every row within a single table?",
+"The primary key provides a unique identifier for each record in a table."
+],
+[
+"What is the purpose of a foreign key in a relational database?",
+"A foreign key references a primary key in another table to establish a relationship."
+],
+[
+"Which integrity rule mandates that primary key values must be unique and cannot be null?",
+"Entity integrity ensures every row has a valid, unique identifier."
+],
+[
+"Which integrity rule ensures that a foreign key value must either match an existing primary key or be null?",
+"Referential integrity maintains valid links between related tables."
+],
+[
+"What does 'Domain Integrity' regulate within a database column?",
+"Domain integrity restricts attribute values to valid data types, ranges, or formats."
+],
+[
+"Which SQL clause is used to enforce domain integrity by limiting values to a specific range, such as age between 0 and 150?",
+"The `CHECK` clause is used to validate that values meet a specific condition."
+],
+[
+"What is the effect of the `ON DELETE CASCADE` policy on a foreign key relationship?",
+"It automatically deletes child records when the referenced parent record is deleted."
+],
+[
+"Which SQL constraint ensures that a column does not accept empty or missing values?",
+"The `NOT NULL` constraint prevents the storage of null values in a column."
+],
+[
+"How does Relational Algebra differ from Relational Calculus in its approach to querying?",
+"Relational Algebra is procedural (specifying how to retrieve data), while Relational Calculus is declarative (specifying what to retrieve)."
+],
+[
+"What is the function of the Selection operator (σ) in relational algebra?",
+"The selection operator filters rows from a relation based on a specified condition."
+],
+[
+"Which relational algebra operator is used to choose specific columns while removing duplicate rows?",
+"The Projection operator (π) extracts specific attributes from a relation."
+],
+[
+"What condition must be met for two relations to be compatible for a Union (∪) operation?",
+"The relations must have the same number of columns with compatible data types."
+],
+[
+"What result is produced by the Cartesian Product operator (×)?",
+"It pairs every row from the first relation with every row from the second relation."
+],
+[
+"Which operator is represented by the symbol ρ in relational algebra?",
+"The symbol ρ represents the Rename operator used for relations or attributes."
+],
+[
+"How does a Natural Join (⋈) simplify the combination of two tables?",
+"A natural join automatically merges tables based on columns with matching names and removes duplicates."
+],
+[
+"In a complex relational algebra query pipeline, which operation is typically performed first to combine data from multiple sources?",
+"The Join operation (⋈) is typically performed first to link the tables."
+],
+[
+"In the relational algebra expression π_name(σ_grade>80(Students ⋈ Enrollments)), what is the purpose of the σ operator?",
+"The σ operator filters the joined rows to only include students with grades above 80."
+],
+[
+"What is the general syntax for a query in Tuple Relational Calculus (TRC)?",
+"The syntax is {t | P(t)}, where t is a tuple variable and P is a logical predicate."
+],
+[
+"Which quantifier in relational calculus represents the logical condition 'at least one'?",
+"The existential quantifier (∃) represents 'at least one'."
+],
+[
+"Which quantifier in relational calculus is used to express that a condition must hold 'for all' members of a set?",
+"The universal quantifier (∀) is used to specify a condition for all members."
+],
+[
+"How does Domain Relational Calculus (DRC) differ from Tuple Relational Calculus (TRC) in its variables?",
+"DRC uses variables representing single attribute values (domains) rather than entire tuples."
+],
+[
+"What does Codd's Theorem establish regarding relational languages?",
+"It proves that Relational Algebra, TRC, and DRC are equivalently expressive and 'relationally complete'."
+],
+[
+"In relational calculus, what defines a 'safe' expression?",
+"A safe expression is domain-independent and guaranteed to yield a finite result."
+],
+[
+"What does the notation A → B signify in the context of database dependencies?",
+"It signifies a functional dependency where the value of attribute A uniquely determines the value of attribute B."
+],
+[
+"What is the primary requirement for a table to be in First Normal Form (1NF)?",
+"All column values must be atomic, meaning they contain no repeating groups or multiple values."
+],
+[
+"Which type of dependency must be eliminated to move from 1NF to Second Normal Form (2NF)?",
+"Partial dependencies, where non-key attributes depend on only part of a composite primary key, must be removed."
+],
+[
+"Which condition defines Third Normal Form (3NF) beyond the requirements of 2NF?",
+"A relation is in 3NF if it contains no transitive dependencies among non-key attributes."
+],
+[
+"What is the primary purpose of 'Denormalization' in database design?",
+"Denormalization combines tables to improve read performance by reducing the number of required joins."
+],
+[
+"In SQL categorization, which group of commands includes `CREATE`, `ALTER`, and `DROP`?",
+"These are categorized as Data Definition Language (DDL) commands."
+],
+[
+"What is the main difference between the `TRUNCATE` and `DROP` commands in SQL?",
+"`TRUNCATE` removes all records while keeping the table structure, whereas `DROP` deletes both the data and the structure."
+],
+[
+"Which SQL DML command is used to modify existing data within a table?",
+"The `UPDATE` statement is used to modify existing records."
+],
+[
+"What happens if an `UPDATE` or `DELETE` statement is executed without a `WHERE` clause?",
+"The operation will be applied to every row in the entire table."
+],
+[
+"Which SQL aggregate function is used to calculate the total number of rows that match a specific criteria?",
+"The `COUNT()` function returns the number of rows."
+],
+[
+"What is the purpose of the `GROUP BY` clause in an SQL query?",
+"It organizes rows with identical data into summary groups, often for use with aggregate functions."
+],
+[
+"Which type of join returns only the rows where there is a match in both the left and right tables?",
+"An `INNER JOIN` returns only the matching records from both tables."
+],
+[
+"How does a `LEFT OUTER JOIN` handle rows in the left table that have no match in the right table?",
+"It includes all rows from the left table and fills missing right-side attributes with NULL values."
+],
+[
+"Which SQL set operator combines the results of two queries and removes all duplicate rows?",
+"The `UNION` operator combines results and eliminates duplicates."
+],
+[
+"What is the function of the `INTERSECT` operator in SQL?",
+"It returns only the rows that appear in the results of both `SELECT` statements."
+],
+[
+"What does 'PL/SQL' stand for?",
+"It stands for Procedural Language/Structured Query Language."
+],
+[
+"In a PL/SQL block, which section is used to define variables, constants, and cursors?",
+"The `DECLARE` section is used for variable and constant definitions."
+],
+[
+"Which section of a PL/SQL block is mandatory and contains the executable code?",
+"The `BEGIN` section is the mandatory execution block."
+],
+[
+"What is the purpose of the `EXCEPTION` section in PL/SQL?",
+"It is used to catch and handle runtime errors or warnings."
+],
+[
+"What is a primary distinction between a PL/SQL Procedure and a PL/SQL Function?",
+"A function must return a single value using a `RETURN` statement, whereas a procedure does not return a value directly."
+],
+[
+"In PL/SQL, what is a 'Trigger'?",
+"A trigger is a stored program that automatically executes in response to specific DML events on a table."
+],
+[
+"What is the purpose of the `COMMIT` command in transaction control?",
+"It permanently saves all changes made during the current transaction to the database."
+],
+[
+"Which command is used to undo all changes made during the current transaction before they are committed?",
+"The `ROLLBACK` command is used to revert changes."
+],
+[
+"What is the function of a `SAVEPOINT` in a database transaction?",
+"It marks an intermediate point within a transaction to which you can later roll back."
+],
+[
+"Which relational algebra operator is used to 'subtract' rows found in one table from another?",
+"The Set Difference operator (−) removes rows present in the second relation from the first."
+],
+[
+"In the relational model, what does 'ACID' compliance ensure for transactions?",
+"ACID compliance ensures database reliability, consistency, and fault tolerance during transactions."
+],
+[
+"What is the SQL syntax for creating a Primary Key named `StudentID` in a `Students` table?",
+"The syntax is `StudentID INT PRIMARY KEY` within the table creation statement."
+],
+[
+"How is a multi-table query expressed in TRC to link a `Borrower` and a `Loan` table using a common `loan_num`?",
+"It uses an existential quantifier such as ∃ s ∈ Borrower(t.name = s.cust_name ∧ ∃ u ∈ Loan(u.loan_num = s.loan_num))."
+],
+[
+"In SQL, what is the default behavior of the `UNION ALL` operator regarding duplicates?",
+"It combines all results from both queries including duplicate rows."
+],
+[
+"Which Oracle command is used to view the list of columns and data types for an existing table?",
+"The `DESC` or `DESCRIBE` command displays the table structure."
+],
+[
+"What is 'Partial Dependency' in the context of database normalization?",
+"It occurs when a non-key attribute depends on only a portion of a composite primary key."
+],
+[
+"What is the goal of the 'Requirement Analysis' step in the database design process?",
+"It identifies the specific data needs and constraints of the users or organization."
+],
+[
+"In relational algebra, why is the 'Rename' (ρ) operator useful for self-joins?",
+"It allows a table to be compared to itself by giving the instances different temporary names."
+],
+[
+"What is the result of an 'unsafe' expression in Tuple Relational Calculus?",
+"An unsafe expression can result in an infinite set of tuples, making it uncomputable."
+],
+[
+"Which SQL command deletes all data from a table but does not free the space associated with the table's structure?",
+"The `DELETE` command removes rows one by one without deleting the table structure itself."
+],
+[
+"In the relational model, what is a 'Tuple Variable' used for in TRC?",
+"A tuple variable represents a row ranging over a specific relation to test logical predicates."
+],
+[
+"What is the primary objective of a 'Logical Data Model'?",
+"It defines the attributes, keys, and specific relationships between entities without physical storage details."
+],
+[
+"Which integrity rule is violated if a foreign key in an `Orders` table refers to a `CustomerID` that does not exist?",
+"This violates the Referential Integrity rule."
+],
+[
+"In Relational Algebra, what does the 'Equi-join' (A ⋈_A.id=B.id B) represent?",
+"It is a join that combines rows based on the equality of values in specified columns."
+],
+[
+"How does the 'Safe TRC' principle ensure domain independence?",
+"It restricts variables to values found within the constants of the database domain."
+],
+[
+"Which SQL constraint ensures that all values in a non-primary-key column are distinct from one another?",
+"The `UNIQUE` constraint ensures value distinctness across a column."
+],
+[
+"In database design, what is an 'Update Anomaly'?",
+"It is a data inconsistency that occurs when a value is changed in one place but not updated in all redundant copies."
+],
+[
+"What is the significance of 'Atomic Values' in 1NF?",
+"Atomic values ensure that each attribute contains only one piece of data, preventing multi-valued fields."
+],
+[
+"In a database 'Schema', what is meant by 'Constraints'?",
+"Constraints are rules applied to data to maintain accuracy and integrity during modifications."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

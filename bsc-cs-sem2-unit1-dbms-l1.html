@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS - Unit 1 Database Concepts | Flashcards - L1</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>DBMS - Unit 1 Database Concepts | Flashcards - L1</h1>
+    <p class="subtitle">Dept of B.Sc CS · 75 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"What is the core definition of a database?",
+"An organized collection of structured or semi-structured data managed by a DBMS."
+],
+[
+"Which software acts as the intermediary between users and a database to handle storage and security?",
+"Database Management System (DBMS)."
+],
+[
+"In a database system, what are the raw facts like numbers or text stored for retrieval?",
+"Data."
+],
+[
+"What component defines the structure of a database, including its tables, fields, and relationships?",
+"Schema."
+],
+[
+"What is the purpose of queries in a database system?",
+"To insert, update, delete, or retrieve data using commands like SQL."
+],
+[
+"Which database type uses tables with rows and columns linked by keys and emphasizes ACID properties?",
+"Relational Database Management System (RDBMS)."
+],
+[
+"What type of database is designed to handle unstructured data for high scalability in big data scenarios?",
+"NoSQL (Non-relational) database."
+],
+[
+"Who pioneered the relational database model in 1970?",
+"E.F. Codd."
+],
+[
+"In the relational model, what is the mathematical term for a table?",
+"Relation."
+],
+[
+"In a relational database, what is the term for a single row representing an entity instance?",
+"Tuple."
+],
+[
+"What term describes a column in a table that holds a specific property like a name or ID?",
+"Attribute."
+],
+[
+"Which type of key uniquely identifies each row within a table and cannot be null?",
+"Primary Key."
+],
+[
+"What is the role of a foreign key in a relational database?",
+"To reference a primary key in another table and enforce relationships."
+],
+[
+"Which relational model component specifies the valid values allowed for a specific attribute?",
+"Domain."
+],
+[
+"The _____ integrity rule requires that every table have a unique primary key with no null values.",
+"Entity."
+],
+[
+"Which integrity rule ensures that a foreign key value matches an existing primary key in the referenced table or is null?",
+"Referential."
+],
+[
+"What integrity rule limits attribute values to specific formats or ranges, such as age being between 0 and 120?",
+"Domain."
+],
+[
+"Which language category is used to set up schemas, tables, and relationships via commands like CREATE or ALTER?",
+"Data Definition Language (DDL)."
+],
+[
+"Which language category handles CRUD operations like inserting, updating, or deleting records?",
+"Data Manipulation Language (DML)."
+],
+[
+"What term refers to the DBMS's ability to allow multiple users to access and modify data simultaneously without conflicts?",
+"Concurrency control."
+],
+[
+"Relational Algebra is considered a _____ query language because users specify exactly how to retrieve data step-by-step.",
+"Procedural."
+],
+[
+"Relational algebra operator represented by the symbol σ:",
+"Selection."
+],
+[
+"Relational algebra operator represented by the symbol π:",
+"Projection."
+],
+[
+"Relational algebra operator represented by the symbol ⋈:",
+"Join."
+],
+[
+"Relational algebra operator represented by the symbol ∪:",
+"Union."
+],
+[
+"Relational algebra operator represented by the symbol − :",
+"Set Difference."
+],
+[
+"Relational algebra operator represented by the symbol ρ:",
+"Rename."
+],
+[
+"What is the primary function of the Selection (σ) operator in relational algebra?",
+"To filter rows based on a specified condition."
+],
+[
+"What is the primary function of the Projection (π) operator in relational algebra?",
+"To extract specific columns and automatically remove duplicate rows."
+],
+[
+"Which relational algebra operator combines rows from two relations based on a matching condition?",
+"Join (⋈)."
+],
+[
+"What is the requirement for two relations to be used with the Union (∪) or Set Difference (−) operators?",
+"They must be union-compatible (same number of attributes and matching data types)."
+],
+[
+"Which operator produces a result set containing every possible pair of rows from two different tables?",
+"Cartesian Product (×)."
+],
+[
+"Tuple Relational Calculus (TRC) is a _____ query language focusing on what data to retrieve rather than how to retrieve it.",
+"Non-procedural (or declarative)."
+],
+[
+"What is the basic notation form for a query in Tuple Relational Calculus (TRC)?",
+"{t∣P(t)}."
+],
+[
+"How does Domain Relational Calculus (DRC) differ from Tuple Relational Calculus (TRC) in its variables?",
+"DRC quantifies over individual attribute domains rather than entire tuples."
+],
+[
+"Which theorem proves that Relational Algebra, TRC, and DRC are equivalently expressive?",
+"Codd's Theorem."
+],
+[
+"A relational calculus expression is considered 'safe' if its results are _____.",
+"Domain-independent (finite and based only on stored database values)."
+],
+[
+"What does the ACID property 'Atomicity' guarantee in a database transaction?",
+"All-or-nothing execution where every operation succeeds or the entire transaction rolls back."
+],
+[
+"Which ACID property ensures that the database transitions only from one valid state to another, keeping all rules intact?",
+"Consistency."
+],
+[
+"What ACID property prevents concurrent transactions from interfering with each other's execution?",
+"Isolation."
+],
+[
+"Which ACID property ensures that committed data remains permanent even in the event of a system crash?",
+"Durability."
+],
+[
+"In NoSQL databases, what category stores data as JSON or XML files where each entry can have a unique structure?",
+"Document Stores (e.g., MongoDB)."
+],
+[
+"Which NoSQL category is modeled after a dictionary, where a unique key is used to find a specific value?",
+"Key-Value Stores (e.g., Redis)."
+],
+[
+"Which NoSQL category uses 'nodes' and 'edges' to focus on complex relationships between data points?",
+"Graph Databases (e.g., Neo4j)."
+],
+[
+"What is the primary goal of database normalization?",
+"To organize data to reduce redundancy and eliminate dependency errors."
+],
+[
+"Which data anomaly occurs when a record cannot be added because only part of the required data is available?",
+"Insertion Anomaly."
+],
+[
+"Which data anomaly occurs when changing a single value requires updating multiple redundant copies to maintain consistency?",
+"Update Anomaly."
+],
+[
+"What are the two core requirements for a table to be in First Normal Form (1NF)?",
+"Atomic values and no repeating groups."
+],
+[
+"A table is in Second Normal Form (2NF) if it is in 1NF and lacks any _____.",
+"Partial dependency."
+],
+[
+"A table is in Third Normal Form (3NF) if it is in 2NF and lacks any _____.",
+"Transitive dependency."
+],
+[
+"What term describes a dependency where a non-key attribute depends on only a portion of a composite primary key?",
+"Partial dependency."
+],
+[
+"What term describes a dependency where one non-key attribute determines another non-key attribute?",
+"Transitive dependency."
+],
+[
+"Which data model level serves as a high-level blueprint often using ER diagrams?",
+"Conceptual Data Model."
+],
+[
+"Which data model level specifies the technical storage details, such as physical disk placement?",
+"Physical Data Model."
+],
+[
+"How is a functional dependency where 'A determines B' written in relational theory?",
+"A→B."
+],
+[
+"What is the purpose of denormalization in database design?",
+"To combine tables and intentionally introduce redundancy to improve query performance."
+],
+[
+"In Oracle, which data type is used for variable-length character data up to 4000 characters?",
+"VARCHAR2."
+],
+[
+"In Oracle, which data type is used to store fixed-length character data, padding shorter values with spaces?",
+"CHAR."
+],
+[
+"What Oracle command is used to display the structure (columns and types) of an existing table?",
+"DESC (or DESCRIBE)."
+],
+[
+"Which SQL command is used to remove all records from a table while keeping the table's structure intact?",
+"TRUNCATE."
+],
+[
+"Which SQL command permanently removes a table and all its data from the database?",
+"DROP."
+],
+[
+"What is the primary difference between DDL and DML commands?",
+"DDL modifies the database structure, while DML manages the data within that structure."
+],
+[
+"Which Oracle constraint ensures that a column does not accept any duplicate values but may still allow nulls?",
+"UNIQUE."
+],
+[
+"Which Oracle constraint validates data based on a specific logic, such as ensuring a salary is greater than zero?",
+"CHECK."
+],
+[
+"What mechanism does a DBMS use to speed up data retrieval by creating organized lookup structures?",
+"Indexing."
+],
+[
+"Which DBMS component analyzes SQL queries to determine the most efficient execution plan?",
+"Query Optimizer."
+],
+[
+"What scaling method involves adding more servers or nodes to a cluster rather than upgrading a single machine?",
+"Horizontal scaling (Scaling out)."
+],
+[
+"What term describes the set of all values that appear currently in a database, used to define safe calculus expressions?",
+"Active domain."
+],
+[
+"Which SQL operation is used to provide access permissions to specific users or roles?",
+"GRANT."
+],
+[
+"What is the primary benefit of the Rename (ρ) operator in relational algebra?",
+"Providing clarity for relations or attributes in complex queries and self-joins."
+],
+[
+"Which normal form is considered a stricter version of 3NF, often involving the elimination of non-trivial dependencies on non-candidate keys?",
+"Boyce-Codd Normal Form (BCNF)."
+],
+[
+"What is the maximum number of characters allowed for an Oracle table name according to naming conventions?",
+"30"
+],
+[
+"In an Oracle NUMBER(p, s) data type, what does the 'p' represent?",
+"Precision (total number of digits)."
+],
+[
+"In an Oracle NUMBER(p, s) data type, what does the 's' represent?",
+"Scale (number of digits to the right of the decimal point)."
+],
+[
+"Which DBMS feature records every change made to the database to enable recovery after a system crash?",
+"Transaction logs (or write-ahead logs)."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

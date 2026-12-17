@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS - Unit 1 Database Concepts | Flashcards - L6</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>DBMS - Unit 1 Database Concepts | Flashcards - L6</h1>
+    <p class="subtitle">Dept of B.Sc CS · 63 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"In the construction of complex relational algebra expressions, what is the first step in the original problem-solving process?",
+"Identify the target data (attributes and relations) needed for the final result."
+],
+[
+"What relational algebra operator typically defines the 'cap' or the final result set of an expression?",
+"The projection operator (π)."
+],
+[
+"In the step-by-step methodology for query construction, what is the purpose of mapping table connections?",
+"To identify how tables connect through primary key and foreign key relationships for join conditions."
+],
+[
+"Which specific optimization technique involves applying the selection operator (σ) as close to the base relations as possible?",
+"Selection pushdown."
+],
+[
+"Why is 'selection pushdown' considered a critical optimization for multi-table queries?",
+"It filters out irrelevant tuples before they enter expensive join operations, reducing the data volume processed."
+],
+[
+"In relational algebra optimization, what is the purpose of minimizing projections (π) at intermediate stages?",
+"To reduce the width (number of attributes) of intermediate results, improving memory efficiency."
+],
+[
+"When composing a complete relational algebra expression, in what order should the operators be read relative to their execution?",
+"From the innermost (earliest executed) to the outermost (last executed)."
+],
+[
+"What visual tool represents a query execution plan where leaves are base relations and internal nodes are algebraic operations?",
+"A query tree."
+],
+[
+"Beyond optimization, what modern execution advantage can a query tree reveal for multi-core systems?",
+"Parallelism opportunities where independent branches of the tree execute concurrently."
+],
+[
+"Consider the relations Students(ID, name, dept) and Enrollments(ID, CID, grade). How would an optimized RA expression filter for 'CS' students before joining?",
+"π_name(σ_grade>90(σ_dept='CS'(Students) ⋈_ID Enrollments))."
+],
+[
+"What is the primary difference between the variables used in Tuple Relational Calculus (TRC) versus Domain Relational Calculus (DRC)?",
+"TRC uses tuple variables ranging over entire rows, while DRC uses domain variables ranging over individual attribute values."
+],
+[
+"Which relational calculus is generally more suited for conditions involving multiple attributes of the same entity?",
+"Tuple Relational Calculus (TRC)."
+],
+[
+"Which relational calculus produces more compact expressions when projecting specific columns due to its use of attribute-level variables?",
+"Domain Relational Calculus (DRC)."
+],
+[
+"In TRC and DRC, what does the symbol ∃ represent?",
+"The existential quantifier ('there exists at least one')."
+],
+[
+"In TRC and DRC, what does the symbol ∀ represent?",
+"The universal quantifier ('for all' or 'for every')."
+],
+[
+"Why are existential quantifiers (∃) necessary in multi-table relational calculus queries?",
+"To link records across different relations through shared key values."
+],
+[
+"What property must a TRC or DRC expression have to guarantee it will return a finite, computable result set?",
+"Safety (or domain-independence)."
+],
+[
+"A TRC expression is considered safe if every free variable in the result template is bound to values from the _____ _____.",
+"Active domain."
+],
+[
+"In the process of formulating TRC/DRC, what is the first step before choosing variable types?",
+"Understand the problem domain by mapping real-world entities to relational tables and foreign keys."
+],
+[
+"In TRC syntax, how is an attribute 'name' extracted from a tuple variable 't'?",
+"Using dot-notation (t.name)."
+],
+[
+"What logical operator is typically used in conjunction with the universal quantifier (∀) to express 'for every' conditions?",
+"Logical implication (→)."
+],
+[
+"Find the TRC logic: To find customers who have accounts at *every* branch, you would use ∀ b(Branch(b) → …). What follows the implication?",
+"An existential quantifier ∃ a asserting that an account exists for that customer at that specific branch b."
+],
+[
+"How does DRC represent the selection of specific attributes in its result template?",
+"By enclosing domain variables in angled brackets, such as ⟨ cn ⟩."
+],
+[
+"In the query tree diagram, what is located at the 'leaves' of the tree?",
+"Base relations (tables)."
+],
+[
+"Which relational algebra operator is used to reduce the number of columns in intermediate results?",
+"Projection (π)."
+],
+[
+"The logical symbol ∧ represents the _____ operation in relational calculus.",
+"Conjunction (AND)."
+],
+[
+"The logical symbol ∨ represents the _____ operation in relational calculus.",
+"Disjunction (OR)."
+],
+[
+"The logical symbol ¬ represents the _____ operation in relational calculus.",
+"Negation (NOT)."
+],
+[
+"What is Selection Pushdown?",
+"An optimization where filters are moved earlier in the execution plan to reduce the size of intermediate results. Example: Filtering for 'Grade > 90' before joining Student and Grade tables."
+],
+[
+"Why is an unoptimized query joining three large tables without prior selection inefficient?",
+"It forces the database to process the Cartesian product or full join of all rows before any filtering occurs."
+],
+[
+"In the provided TRC example for customers at every branch, what does 't' represent in {t.cust_name | Customer(t) … }?",
+"A tuple variable ranging over the Customer relation."
+],
+[
+"In DRC, the expression { ⟨ cn ⟩ | ∃ ci (Customer(ci, cn) …) }, what does 'cn' represent?",
+"A domain variable representing a customer name attribute."
+],
+[
+"What is the 'active domain' in the context of relational calculus safety?",
+"The set of all values that actually appear in the database relations or in the expression itself."
+],
+[
+"A query plan that uses π_name(σ_dept='CS'(Students)) is faster than σ_dept='CS'(π_name, dept(Students)) only if the selection is performed _____ the projection.",
+"Before (or as part of selection pushdown)."
+],
+[
+"When a query involves a many-to-many relationship, what must be identified in Step 2 (Map table connections) of RA construction?",
+"Intermediate junction tables."
+],
+[
+"In the TRC expression for 'every branch', what does the formula ∀ b(Branch(b) → P) technically mean?",
+"For every possible tuple b, if b is in the Branch relation, then condition P must be true."
+],
+[
+"True or False: DRC requires dot-notation (e.g., t.attribute) to access data.",
+"False (DRC uses domain variables directly)."
+],
+[
+"True or False: A safe TRC expression can return an infinite number of results.",
+"False."
+],
+[
+"In a query tree, if two branches are independent, they can be processed using _____.",
+"Parallelism."
+],
+[
+"What does the expression a.branch_name = b.branch_name in TRC signify during a join operation?",
+"A join condition linking the Account tuple 'a' to the Branch tuple 'b' via a shared attribute."
+],
+[
+"In DRC syntax, why are ellipses (…) sometimes used in a relation predicate like Branch(bn, …)?",
+"To indicate that other attributes of the relation exist but are not relevant to the current query logic."
+],
+[
+"What is the 'purpose' of Step 4 (Minimize intermediate width) in RA construction methodology?",
+"To drop unneeded columns between operations using π."
+],
+[
+"The methodology step 'Compose & Verify' suggests tracing the execution of a query with _____ _____.",
+"Sample data."
+],
+[
+"What is the primary 'action' taken in Step 1 of the TRC/DRC formulation process?",
+"Understand the problem domain and map entities to relations."
+],
+[
+"Which quantifier is used to express the 'At least one' requirement in Relational Calculus?",
+"Existential quantifier (∃)."
+],
+[
+"In the SQL equivalent of 'Customers at every branch', what keyword is used twice in a nested structure to replicate universal quantification?",
+"NOT EXISTS."
+],
+[
+"In the RA construction methodology, which step involves identifying FK → PK links?",
+"Step 2: Map table connections."
+],
+[
+"In relational algebra, the operation Students ⋈_ID Enrollments is called a(n) _____.",
+"Join (specifically an equijoin or natural join on ID)."
+],
+[
+"What happens to the number of tuples entering a join when selection pushdown is applied?",
+"The number of tuples is reduced."
+],
+[
+"In the DRC formulation { ⟨ cn ⟩ | … }, the part ⟨ cn ⟩ is known as the _____ _____.",
+"Result template."
+],
+[
+"Universal quantification (∀) is most often used in queries asking for items that satisfy a condition across an _____ set.",
+"Entire (or 'all')."
+],
+[
+"In the RA example for CS students, why is σ_dept='CS'(Students) placed at the bottom of the query tree?",
+"To ensure the filter is applied directly to the base relation before any joins occur (selection pushdown)."
+],
+[
+"What does it mean for a query to be 'domain-independent'?",
+"Its results depend only on the data in the relations and not on the potentially infinite underlying domain of values."
+],
+[
+"In TRC, variables like s and u are typically called _____ variables.",
+"Tuple."
+],
+[
+"In DRC, variables like x_1 and x_2 are typically called _____ variables.",
+"Domain."
+],
+[
+"The construction process for RA expressions is compared to the work of what professional role?",
+"Database Engineer."
+],
+[
+"What is the 'action' for Step 5 in the RA construction methodology?",
+"Compose and verify the chained operators."
+],
+[
+"What does the symbol ⋈ represent in Relational Algebra?",
+"The Join operator."
+],
+[
+"In the bank example, if we need to return 'just names' of customers, this is identified during which step of TRC/DRC formulation?",
+"Step 2: Identify target attributes for projection."
+],
+[
+"Which calculus formulation is described as more 'compact' when projecting specific columns?",
+"Domain Relational Calculus (DRC)."
+],
+[
+"How can a query tree help in resource management in a distributed database?",
+"By identifying branches that can be executed independently (parallelism)."
+],
+[
+"In the relational algebra expression, operators are applied to relations to produce _____ relations.",
+"Intermediate (or new)."
+],
+[
+"In the methodology for TRC/DRC, 'Step 4' is to _____ the predicate logic.",
+"Formulate."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

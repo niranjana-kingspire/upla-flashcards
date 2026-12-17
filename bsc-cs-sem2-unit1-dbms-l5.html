@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS - Unit 1 Database Concepts | Flashcards - L5</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>DBMS - Unit 1 Database Concepts | Flashcards - L5</h1>
+    <p class="subtitle">Dept of B.Sc CS · 50 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"What criteria are used to evaluate the most critical integrity rule for a specific scenario?",
+"Data relationships, business requirements, risk profiles, and potential failure modes."
+],
+[
+"When is Entity Integrity considered the most critical rule in a database system?",
+"When unique identification of every record is the absolute foundation of the system."
+],
+[
+"In a healthcare database, what is the specific consequence of failing to maintain Entity Integrity?",
+"Patient record confusion potentially leading to incorrect medical treatments."
+],
+[
+"Which integrity rule ensures that account numbers in a banking system are absolutely unique?",
+"Entity Integrity."
+],
+[
+"Which integrity rule failure results in records being indistinguishable from one another?",
+"Entity Integrity."
+],
+[
+"What are the two specific components of Entity Integrity?",
+"Primary key uniqueness and the non-null constraint."
+],
+[
+"Which integrity rule is most critical for systems with complex parent-child relationships between multiple tables?",
+"Referential Integrity."
+],
+[
+"What does an \"orphaned record\" represent in the context of database integrity?",
+"A child record that references a non-existent parent record."
+],
+[
+"In an order management system, a payment linked to a non-existent invoice is a failure of _____.",
+"Referential Integrity."
+],
+[
+"Which integrity rule is designed to prevent invalid input values from corrupting business calculations?",
+"Domain Integrity."
+],
+[
+"What is the primary failure impact of a Domain Integrity violation in a financial system?",
+"Cascading business-logic errors throughout the accounting and reporting chain."
+],
+[
+"A negative transaction amount or an invalid currency code represents a failure of _____.",
+"Domain Integrity."
+],
+[
+"What is the first step in the decision flowchart for determining which integrity rule matters most?",
+"Analyze the system's data model and business rules."
+],
+[
+"According to the Decision Flowchart, what specific constraints implement Entity Integrity?",
+"Primary key uniqueness and non-null constraints."
+],
+[
+"According to the Decision Flowchart, what mechanisms are used to enforce Domain Integrity?",
+"CHECK constraints and valid value ranges."
+],
+[
+"How does a procedural query language like Relational Algebra require users to retrieve data?",
+"By specifying the exact sequence of operations to transform relations into a result."
+],
+[
+"Which type of language uses predicates to describe \"what\" data is needed rather than \"how\" to get it?",
+"Declarative (TRC and DRC)."
+],
+[
+"Why is Relational Algebra valuable for database administrators performing manual performance tuning?",
+"It provides explicit control over the execution order of operations."
+],
+[
+"What must a user understand to effectively use Relational Algebra for performance optimization?",
+"Physical data layout, available indexes, and optimal operation sequences."
+],
+[
+"Who or what is responsible for choosing the execution strategy in a declarative query language?",
+"The DBMS optimizer."
+],
+[
+"In terms of user-friendliness, why are declarative languages like TRC preferred over procedural ones?",
+"They require no knowledge of physical storage organization or index structures."
+],
+[
+"What is a major challenge for less advanced optimizers when handling declarative queries?",
+"Complex predicates containing many quantifiers."
+],
+[
+"How does SQL bridge the gap between procedural and declarative paradigms?",
+"It uses declarative external syntax while the internal engine executes procedural operations."
+],
+[
+"What is the external syntax structure of a SQL SELECT statement based on?",
+"The Tuple Relational Calculus (TRC) form {t | P(t)}."
+],
+[
+"Which query paradigm is best for application developers seeking cross-platform portability and maintainability?",
+"Declarative."
+],
+[
+"Which query paradigm is most suitable for internal DBMS optimizer operations?",
+"Procedural (Relational Algebra)."
+],
+[
+"Why are declarative queries considered more portable across different DBMS platforms?",
+"They are not tied to a specific execution plan."
+],
+[
+"According to the Scenario Analysis Matrix, what is the specific failure impact of Referential Integrity?",
+"The generation of orphaned records."
+],
+[
+"In the Scenario Analysis Matrix, which example systems prioritize unique identification through Entity Integrity?",
+"Healthcare and Banking."
+],
+[
+"In the comparison between Procedural and Declarative paradigms, who manually controls the execution order in Algebra?",
+"The user."
+],
+[
+"What is the internal language used by query optimizers to construct execution plans?",
+"Relational Algebra."
+],
+[
+"In the Decision Flowchart, what is the most critical rule if multi-table relationships with parent-child dependencies exist?",
+"Referential Integrity."
+],
+[
+"Which integrity rule focuses on valid ranges, types, and formats for data values?",
+"Domain Integrity."
+],
+[
+"The TRC/DRC paradigm requires users to specify only the _____ of the desired result.",
+"Logical characteristics."
+],
+[
+"Why is the criticality ranking of integrity rules dependent on the specific system scenario?",
+"The ranking depends on where the most damaging data corruption could occur."
+],
+[
+"Which query approach is characterized as specifying \"HOW\" to get the data?",
+"Procedural (Relational Algebra)."
+],
+[
+"Which query approach is characterized as specifying \"WHAT\" data is needed?",
+"Declarative (TRC/DRC)."
+],
+[
+"Name one of the specific transformation operations used in Relational Algebra.",
+"Select (or project, join, union, difference)."
+],
+[
+"In the Scenario Analysis Matrix, what is the failure impact of Domain Integrity?",
+"Cascading calculation errors."
+],
+[
+"What group of users benefits most from the fine-grained control offered by procedural query approaches?",
+"Database Administrators (DBAs)."
+],
+[
+"What group of users benefits most from the simplicity and maintainability of declarative query approaches?",
+"Application developers and end users."
+],
+[
+"In a SQL database, the query optimizer translates declarative statements into equivalent _____.",
+"Relational algebra operation sequences."
+],
+[
+"What does \"identity confusion\" mean in the context of database failure?",
+"Records cannot be reliably distinguished due to an Entity Integrity failure."
+],
+[
+"What term describes an enrollment record pointing to a course that no longer exists?",
+"Orphaned record."
+],
+[
+"Which calculus uses variables and predicates to specify the desired data?",
+"Tuple Relational Calculus (TRC) or Domain Relational Calculus (DRC)."
+],
+[
+"What is the primary risk of using a declarative approach in a DBMS with a less sophisticated optimizer?",
+"The system may struggle to find an efficient execution strategy for complex queries."
+],
+[
+"In the SQL paradigm, which part of the system handles the procedural internal execution engine?",
+"The DBMS internal query engine."
+],
+[
+"Why does Domain Integrity prioritize valid formats and ranges?",
+"To prevent business-logic errors that propagate through reports and calculations."
+],
+[
+"Which integrity rule failure would most likely cause a banking system to deposit money into the wrong account?",
+"Entity Integrity."
+],
+[
+"In the context of integrity rules, what is the result of broken relationships between parent and child tables?",
+"Referential Integrity failure."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
