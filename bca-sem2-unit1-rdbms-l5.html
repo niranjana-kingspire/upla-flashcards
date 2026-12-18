@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RDBMS - Unit 1 Database Concepts | Flashcards - L5</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>RDBMS - Unit 1 Database Concepts | Flashcards - L5</h1>
+    <p class="subtitle">Dept of BCA · 52 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"What database aspect does Entity Integrity specifically guarantee?",
+"It guarantees entity identity by ensuring primary key values are unique and never NULL."
+],
+[
+"What database aspect does Referential Integrity specifically guarantee?",
+"It guarantees valid relationships between tables by ensuring foreign keys match existing primary keys or are NULL."
+],
+[
+"What database aspect does Domain Integrity specifically guarantee?",
+"It guarantees valid values in a column by enforcing data types, value ranges, and check constraints."
+],
+[
+"Why does attempting to insert `(NULL, Kavya, 19, 10)` into `STUDENT(roll_no PK, name, age, dept_id FK)` fail?",
+"It violates Entity Integrity because a primary key (`roll_no`) can never be NULL."
+],
+[
+"If `roll_no` 101 already exists in `STUDENT`, why does inserting `(101, Meena, 21, 20)` cause a rule violation?",
+"It violates Entity Integrity because duplicate primary key values make individual rows indistinguishable."
+],
+[
+"Why does inserting `(102, Ravi, 22, 50)` into `STUDENT` violate Referential Integrity when `DEPARTMENT` only has `dept_id` 10 and 20?",
+"Because foreign key `dept_id` 50 does not exist in `DEPARTMENT`, creating an orphan record."
+],
+[
+"Why does inserting `(103, Sana, 'Twenty', 10)` into `STUDENT` fail?",
+"It violates Domain Integrity because string text is assigned to a numeric age column."
+],
+[
+"In a `STUDENT` table where age must lie between 17 and 30, why does inserting `(104, Vijay, 5, 20)` fail?",
+"It violates Domain Integrity by failing the `CHECK` constraint defined on the age attribute."
+],
+[
+"Why is inserting `(105, Divya, 18, NULL)` into `STUDENT(roll_no PK, name, age, dept_id FK)` a valid operation?",
+"A foreign key value may be NULL when no related entity (department) is assigned yet."
+],
+[
+"What is an orphan record in a relational database?",
+"A child record containing a foreign key value that does not correspond to any valid primary key in the parent table."
+],
+[
+"What happens when a record in `DEPARTMENT` is deleted while rows in `STUDENT` still reference its `dept_id`?",
+"Referential integrity is broken unless an explicit action like `ON DELETE CASCADE` or `SET NULL` is defined."
+],
+[
+"How do `ON DELETE CASCADE` and `SET NULL` maintain referential integrity during row deletions?",
+"`CASCADE` deletes referencing child rows automatically, while `SET NULL` sets their foreign keys to NULL."
+],
+[
+"Why is declaring database constraints (`PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `CHECK`) the most reliable data protection method?",
+"The DBMS automatically evaluates constraints and rejects any violating data operation."
+],
+[
+"What is the practical source of most database integrity violations?",
+"Data-entry errors occurring before data is validated and written to the database."
+],
+[
+"What two conditions must a table fulfill to satisfy First Normal Form (1NF)?",
+"Every value must be atomic, and there must be no repeating groups."
+],
+[
+"Consider `ORDER_DETAILS(OrderID, ProductID, ProductName, CustomerID, CustomerName, Quantity)`. What is its primary key?",
+"A composite primary key consisting of `(OrderID, ProductID)`."
+],
+[
+"Why does `ORDER_DETAILS` satisfy 1NF?",
+"All attribute values are atomic single values, and no repeating groups exist within rows."
+],
+[
+"What constitutes a partial dependency in a relational table?",
+"When a non-key attribute depends on only a subset/part of a composite primary key."
+],
+[
+"Identify two partial dependencies in `ORDER_DETAILS(OrderID, ProductID, ProductName, CustomerID, CustomerName, Quantity)`.",
+"`ProductID \\rightarrow ProductName` and `OrderID \\rightarrow CustomerID`."
+],
+[
+"Why does `ORDER_DETAILS` fail to satisfy Second Normal Form (2NF)?",
+"It contains partial dependencies where attributes depend on parts of the composite primary key `(OrderID, ProductID)`."
+],
+[
+"What constitutes a transitive dependency in a database relation?",
+"When a non-key attribute depends on another non-key attribute rather than directly on the primary key."
+],
+[
+"What functional dependency chain creates a transitive dependency in `ORDER_DETAILS`?",
+"`OrderID \\rightarrow CustomerID \\rightarrow CustomerName` (where `CustomerName` depends on non-key `CustomerID`)."
+],
+[
+"Why does `ORDER_DETAILS` fail to achieve Third Normal Form (3NF)?",
+"It contains a transitive dependency: `CustomerName` depends on the non-key attribute `CustomerID`."
+],
+[
+"What insertion anomaly occurs in the un-normalized `ORDER_DETAILS` table?",
+"A new product cannot be recorded in the database until an order is placed for it."
+],
+[
+"What deletion anomaly occurs in the un-normalized `ORDER_DETAILS` table?",
+"Deleting a customer's only order permanently erases all stored details of that customer."
+],
+[
+"What update anomaly occurs in the un-normalized `ORDER_DETAILS` table?",
+"Renaming a product requires modifying `ProductName` across many individual order rows."
+],
+[
+"What primary structural error causes insertion, deletion, and update anomalies in a single table?",
+"Storing distinct real-world entities (e.g., products, customers, orders) together in one table."
+],
+[
+"To eliminate dependencies in `ORDER_DETAILS`, into what four tables should it be decomposed for 3NF?",
+"`PRODUCT`, `CUSTOMER`, `ORDERS`, and `ORDER_ITEM`."
+],
+[
+"What attributes compose the decomposed `PRODUCT` table in 3NF schema design?",
+"`PRODUCT(ProductID, ProductName)` with `ProductID` as primary key."
+],
+[
+"What attributes compose the decomposed `CUSTOMER` table in 3NF schema design?",
+"`CUSTOMER(CustomerID, CustomerName)` with `CustomerID` as primary key."
+],
+[
+"What attributes compose the decomposed `ORDERS` table in 3NF schema design?",
+"`ORDERS(OrderID, CustomerID)` where `OrderID` is primary key and `CustomerID` is foreign key."
+],
+[
+"What attributes compose the decomposed `ORDER_ITEM` table in 3NF schema design?",
+"`ORDER_ITEM(OrderID, ProductID, Quantity)` with composite primary key `(OrderID, ProductID)`."
+],
+[
+"What classic rule describes functional dependency requirements for non-key attributes in 3NF tables?",
+"Every non-key attribute must depend on the key, the whole key, and nothing but the key."
+],
+[
+"Why does Boyce-Codd Normal Form (BCNF) hold automatically upon decomposing `ORDER_DETAILS` into 3NF?",
+"Because every determinant in all decomposed tables is already a candidate key."
+],
+[
+"Why is stopping normalization at 2NF inadequate for the `ORDER_DETAILS` table design?",
+"2NF leaves the transitive dependency intact, repeating `CustomerName` for every product in the same order."
+],
+[
+"Why is denormalization unjustified for a transactional order management system?",
+"Transactional systems prioritize update accuracy and consistency over avoiding table joins during queries."
+],
+[
+"Why is 3NF considered the most balanced choice for relational database design?",
+"It eliminates redundancy and modification anomalies while keeping schema relationships clean and manageable to query."
+],
+[
+"The rule stating that a primary key cannot contain NULL values is called _____ Integrity.",
+"Entity"
+],
+[
+"A foreign key value pointing to a missing parent primary key creates an _____ record.",
+"orphan"
+],
+[
+"In BCNF, every functional dependency X rightarrow Y must have X as a _____.",
+"candidate key (or super key)"
+],
+[
+"How do partial dependencies differ from transitive dependencies?",
+"Partial dependencies depend on part of a composite key; transitive dependencies depend on a non-key attribute."
+],
+[
+"How does 2NF handle partial dependencies during database normalization?",
+"2NF requires removing all partial dependencies by placing partially dependent attributes into separate tables."
+],
+[
+"How does 3NF handle transitive dependencies during database normalization?",
+"3NF requires removing transitive dependencies by extracting non-key determinants and dependent attributes into separate relations."
+],
+[
+"In the decomposed schema, which table retains the quantity of products ordered?",
+"`ORDER_ITEM(OrderID, ProductID, Quantity)`"
+],
+[
+"In `ORDERS(OrderID, CustomerID)`, why is `CustomerID` defined as a foreign key?",
+"To establish a valid relationship linking each order to a primary key in `CUSTOMER`."
+],
+[
+"What type of integrity rule is violated when a user inputs 'Twenty' into a numeric age column?",
+"Domain Integrity"
+],
+[
+"What rule prevents two rows in a table from sharing identical primary key values?",
+"Entity Integrity"
+],
+[
+"If `ON DELETE CASCADE` is set on `dept_id` FK, what happens when department row 10 is deleted?",
+"All student records with `dept_id = 10` are automatically deleted from the `STUDENT` table."
+],
+[
+"If `ON DELETE SET NULL` is configured on `dept_id` FK, what happens when department row 10 is deleted?",
+"The `dept_id` values of all students referencing department 10 are set to NULL."
+],
+[
+"Why does `(105, Divya, 18, NULL)` not violate referential integrity when inserted into `STUDENT`?",
+"Referential integrity permits NULL foreign key values when an entity association is unassigned or unknown."
+],
+[
+"What is the primary trade-off made when choosing 3NF over a denormalized schema?",
+"3NF requires relational `JOIN` operations for queries but guarantees data consistency and anomaly-free updates."
+],
+[
+"Why does evaluating data against integrity constraints before acceptance prevent corrupt records?",
+"It intercepts and rejects data-entry errors at the database boundary before inconsistent states are written."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

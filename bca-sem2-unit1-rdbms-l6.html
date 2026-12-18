@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RDBMS - Unit 1 Database Concepts | Flashcards - L6</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f6f3ee;
+    color: #1a2332;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: normal;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: #1a2332;
+    margin: 0 0 0.4rem;
+  }
+  .subtitle { font-size: 0.9rem; color: #6b7280; margin: 0; }
+
+  .progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: #e4ddd2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #2d5a7b;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scene { perspective: 1200px; width: 100%; max-width: 560px; height: 320px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    outline: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.no-anim, .card.no-anim .face { transition: none !important; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px rgba(45,90,123,0.35), 0 2px 20px rgba(26,35,50,0.08); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(26,35,50,0.08);
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    transform: rotateY(0deg);
+  }
+  .back {
+    background: #2d5a7b;
+    color: #f0f6fa;
+    transform: rotateY(180deg);
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+  .card.flipped .back { visibility: visible; }
+  .card.flipped .front { visibility: hidden; transition: visibility 0s 0.25s; }
+
+  .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8275;
+    flex-shrink: 0;
+  }
+  .back .label { color: rgba(240,246,250,0.65); }
+  .text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: auto 0;
+    padding: 1rem 0;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #8a8275;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  button:focus-visible { outline: 3px solid rgba(45,90,123,0.35); outline-offset: 2px; }
+  .nav-btn {
+    background: #2d5a7b;
+    color: #ffffff;
+    border: 1px solid #2d5a7b;
+    min-width: 6.5rem;
+  }
+  .nav-btn:hover:not(:disabled) { background: #244a66; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shuffle-btn {
+    background: transparent;
+    color: #2d5a7b;
+    border: 1.5px dashed #2d5a7b;
+  }
+  .shuffle-btn:hover { background: rgba(45,90,123,0.06); }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8a8275;
+    margin-top: 1.25rem;
+  }
+  kbd {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d6cfc4;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.75rem 0.85rem 1.5rem; }
+    h1 { font-size: 1.25rem; }
+    .scene { height: 290px; }
+    .face { padding: 1.5rem 1.25rem; }
+    .text { font-size: 1rem; }
+    .kbd-hint { display: none; }
+    .nav-btn { min-width: 5.5rem; padding: 0.65rem 1rem; }
+    .shuffle-btn { padding: 0.65rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>RDBMS - Unit 1 Database Concepts | Flashcards - L6</h1>
+    <p class="subtitle">Dept of BCA · 54 Flashcards</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">1 / 1</span>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-live="polite" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div class="label">Question</div>
+        <div class="text" id="qText"></div>
+        <div class="hint">Tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="label">Answer</div>
+        <div class="text" id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="shuffle-btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+
+  <div class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;&middot;&nbsp; <kbd>Space</kbd> to flip</div>
+</main>
+
+<script>
+const DATA = [
+[
+"In conceptual database design, what does constructing an Entity-Relationship (ER) diagram for a business scenario accomplish?",
+"It converts a written business scenario into a complete conceptual model by mapping entities, attributes, and relationship rules."
+],
+[
+"What grammatical components in a written business scenario are initially underlined to identify candidate entities?",
+"Nouns"
+],
+[
+"In the college library scenario, which four candidate entities are identified from the scenario text?",
+"MEMBER, BOOK, AUTHOR, and PUBLISHER"
+],
+[
+"Why is ISBN selected as the primary key for the BOOK entity rather than a surrogate or composite key?",
+"ISBN is already unique worldwide, making it a naturally unique single identifier."
+],
+[
+"Why are composite primary keys unnecessary for the strong entities (MEMBER, BOOK, AUTHOR, PUBLISHER) in the library ER design?",
+"Each entity already possesses a single unique identifier."
+],
+[
+"Why is the Phone attribute classified as a multivalued attribute in the MEMBER entity?",
+"A single member may hold multiple phone numbers."
+],
+[
+"How are entities graphically represented in a standard ER diagram?",
+"Rectangles"
+],
+[
+"How are attributes visually represented in an ER diagram, and how is the primary key distinguished?",
+"Attributes are drawn as ovals, and the primary key attribute's name is underlined."
+],
+[
+"What grammatical components in a business scenario text are converted into relationships in an ER diagram?",
+"Verbs"
+],
+[
+"What is the cardinality of the MEMBER BORROWS BOOK relationship, and why?",
+"Many-to-many (M:N), because a member borrows many books over time and a book is borrowed by many members."
+],
+[
+"Why are attributes like IssueDate and DueDate attached to the BORROWS relationship rather than to MEMBER or BOOK?",
+"They describe the specific act of borrowing rather than either individual entity alone."
+],
+[
+"What is the cardinality of the AUTHOR WRITES BOOK relationship?",
+"Many-to-many (M:N)"
+],
+[
+"What is the cardinality of the PUBLISHER PUBLISHES BOOK relationship, and why?",
+"One-to-many (1:M), because each book has exactly one publisher while a publisher issues many books."
+],
+[
+"How are relationships graphically represented in an ER diagram?",
+"Diamonds"
+],
+[
+"Where are cardinality ratios (1, M, N) annotated in an ER diagram?",
+"On the lines connecting entities to relationships."
+],
+[
+"How does total participation differ from partial participation in an ER diagram?",
+"Total participation requires every instance of an entity to participate in the relationship, whereas partial participation allows entity instances to exist without participating."
+],
+[
+"Why is the participation of BOOK in the PUBLISHES relationship classified as total?",
+"Every book must have a publisher."
+],
+[
+"Why is the participation of MEMBER in the BORROWS relationship classified as partial?",
+"A member can exist in the system without borrowing anything."
+],
+[
+"What three validation checks confirm an ER diagram correctly models a scenario?",
+"1. Every requirement is represented.\n2. No attribute is duplicated across entities.\n3. Every entity joins at least one relationship."
+],
+[
+"Why does a validated ER diagram serve as a precise blueprint for logical relational design?",
+"Its entities, keys, and cardinalities translate directly into relational tables without requiring redesign or introducing ambiguity."
+],
+[
+"What is the general mapping rule for converting a strong ER entity into a relational schema?",
+"Each strong entity becomes a table whose primary key is the entity's key, with entity attributes becoming table columns."
+],
+[
+"What relational table is derived from the strong entity PUBLISHER?",
+"PUBLISHER (PublisherID, PublisherName) with PublisherID as primary key."
+],
+[
+"What relational table structure is initially derived from the strong entity BOOK prior to relationship mapping?",
+"BOOK (ISBN, Title, Price) with ISBN as primary key."
+],
+[
+"What relational table structure is derived from the strong entity MEMBER, excluding multivalued attributes?",
+"MEMBER (MemberID, Name) with MemberID as primary key."
+],
+[
+"What relational table structure is derived from the strong entity AUTHOR?",
+"AUTHOR (AuthorID, AuthorName) with AuthorID as primary key."
+],
+[
+"Why cannot a multivalued attribute (such as Phone) remain as a column within the parent entity's table during relational schema conversion?",
+"Placing multiple values inside a single column violates First Normal Form (1text{NF})."
+],
+[
+"What is the systematic mapping rule for handling a multivalued attribute during ER-to-relational schema conversion?",
+"It becomes a separate table whose composite primary key includes the attribute and the parent entity's primary key as a foreign key."
+],
+[
+"What table structure, primary key, and foreign key result from mapping MEMBER's Phone attribute?",
+"Table MEMBER_PHONE (MemberID, Phone) with composite primary key (MemberID, Phone) and foreign key MemberID referencing MEMBER."
+],
+[
+"What is the composite primary key of the MEMBER_PHONE table?",
+"(MemberID, Phone)"
+],
+[
+"What is the relational mapping rule for converting a binary 1:M relationship?",
+"Place the primary key of the \"one\" side as a foreign key inside the table representing the \"many\" side."
+],
+[
+"How is the 1:M PUBLISHES relationship mapped into the relational schema?",
+"By placing PublisherID as a foreign key inside the BOOK table referencing PUBLISHER."
+],
+[
+"What two architectural benefits are achieved by placing the \"one\" side's primary key into the \"many\" side table for a 1:M relationship?",
+"It avoids creating a separate table and stops publisher details from repeating for every book."
+],
+[
+"What is the relational mapping rule for converting a binary M:N relationship?",
+"Create a separate junction table containing the primary keys of both participant entities as foreign keys."
+],
+[
+"What table structure and primary key result from converting the M:N WRITES relationship into a relational schema?",
+"Table BOOK_AUTHOR (ISBN, AuthorID) with composite primary key (ISBN, AuthorID)."
+],
+[
+"What columns form the composite primary key of the BOOK_AUTHOR junction table?",
+"(ISBN, AuthorID)"
+],
+[
+"What table structure is created when converting the M:N BORROWS relationship into a relational schema?",
+"BORROWS (MemberID, ISBN, IssueDate, DueDate)"
+],
+[
+"Which columns form the primary key of the BORROWS table, and why is IssueDate included?",
+"Primary key: (MemberID, ISBN, IssueDate). IssueDate joins the composite key so a member can borrow the same book again on a later date."
+],
+[
+"Which columns act as foreign keys in the BORROWS relational table?",
+"MemberID referencing MEMBER, and ISBN referencing BOOK."
+],
+[
+"How many total relational tables are derived from the college library ER diagram?",
+"Seven tables"
+],
+[
+"List all seven tables present in the converted college library relational schema.",
+"PUBLISHER, BOOK, MEMBER, AUTHOR, MEMBER_PHONE, BOOK_AUTHOR, and BORROWS."
+],
+[
+"What database principle do foreign keys enforce across tables in the converted schema?",
+"Referential integrity"
+],
+[
+"Why does the relational schema derived from the library ER diagram satisfy Third Normal Form (3 text{NF})?",
+"Every table stores one kind of fact and no table repeats descriptive data."
+],
+[
+"What SQL clause syntax defines an inline foreign key constraint pointing to another table?",
+"REFERENCES TargetTable(TargetColumn)"
+],
+[
+"Write the SQL CREATE TABLE statement for BOOK as derived from the schema conversion.",
+"CREATE TABLE BOOK (ISBN VARCHAR2(13) PRIMARY KEY, Title VARCHAR2(100), Price NUMBER, PublisherID NUMBER REFERENCES PUBLISHER(PublisherID));"
+],
+[
+"In the SQL definition of BOOK, what data type and constraint are assigned to ISBN?",
+"VARCHAR2(13) PRIMARY KEY"
+],
+[
+"In the SQL definition of BOOK, what data type and constraint are assigned to PublisherID?",
+"NUMBER REFERENCES PUBLISHER(PublisherID)"
+],
+[
+"Where are descriptive attributes attached directly to an M:N relationship placed during schema conversion?",
+"Inside the junction table created for that M:N relationship."
+],
+[
+"Where are descriptive attributes attached directly to a 1:M relationship placed during schema conversion?",
+"Inside the table on the \"many\" side along with the foreign key."
+],
+[
+"Why is a separate junction table unnecessary when mapping a standard binary 1:M relationship?",
+"The \"many\" side entity table can directly incorporate the foreign key without causing data duplication or null redundancy."
+],
+[
+"In ER modeling, what design error occurs if an attribute is duplicated across multiple entities?",
+"Attribute redundancy (which leads to update anomalies when converted to relational tables)."
+],
+[
+"In the MEMBER_PHONE table, why must Phone be part of the composite primary key alongside MemberID?",
+"To uniquely identify each phone entry for a member, as MemberID alone repeats for members with multiple phone numbers."
+],
+[
+"If a member borrows the exact same book on two distinct dates, which constraint configuration in BORROWS allows both records to coexist?",
+"The composite primary key (MemberID, ISBN, IssueDate)."
+],
+[
+"What distinguishes conceptual database design from logical database design in this modeling workflow?",
+"Conceptual design models high-level business entities and relationships (ER diagram), while logical design converts them into implementation-ready table structures, primary keys, and foreign keys (relational schema)."
+],
+[
+"What is the key takeaway regarding the relation between ER cardinalities and foreign key placement in 1:M relationships?",
+"The foreign key always resides on the \"many\" side referencing the primary key of the \"one\" side."
+]
+];
+
+(function () {
+  let order = DATA.map((_, i) => i);
+  let idx = 0;
+
+  const card = document.getElementById('card');
+  const qText = document.getElementById('qText');
+  const aText = document.getElementById('aText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const faces = card.querySelectorAll('.face');
+
+  function fmt(s) {
+    // Escape HTML, then show *text* as italics
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
+
+  function render() {
+    // Reset to the question side instantly so the next answer is never revealed mid-flip
+    card.classList.add('no-anim');
+    card.classList.remove('flipped');
+    const pair = DATA[order[idx]];
+    qText.innerHTML = fmt(pair[0]);
+    aText.innerHTML = fmt(pair[1]);
+    faces.forEach(f => { f.scrollTop = 0; });
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+
+    const total = DATA.length;
+    label.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function flip() { card.classList.toggle('flipped'); }
+  function prev() { if (idx > 0) { idx--; render(); } }
+  function next() { if (idx < DATA.length - 1) { idx++; render(); } }
+  function shuffle() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    idx = 0;
+    render();
+  }
+
+  card.addEventListener('click', flip);
+  prevBtn.addEventListener('click', function () { prev(); this.blur(); });
+  nextBtn.addEventListener('click', function () { next(); this.blur(); });
+  shuffleBtn.addEventListener('click', function () { shuffle(); this.blur(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flip(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
